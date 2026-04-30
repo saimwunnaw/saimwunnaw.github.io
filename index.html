@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sai Mwun Naw — Data Analyst</title>
+  <meta name="description" content="Data Analyst at MedPark Hospital, Bangkok. Building dashboards and internal tools that turn operational data into clear decisions." />
+
+  <!-- Fonts: Fraunces (display serif) + Inter Tight (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Design tokens ---------- */
+    :root {
+      --bg-dark: #0e0f12;
+      --bg-dark-2: #16171b;
+      --bg-light: #fafaf7;
+      --bg-light-2: #f1f0ea;
+      --text-dark: #1a1a1d;
+      --text-muted: #6b6b70;
+      --text-on-dark: #f1f0ea;
+      --text-on-dark-muted: #9a9a9f;
+      --accent: #c97b3f;        /* warm terracotta — distinctive, not generic */
+      --accent-soft: #e8b896;
+      --border: rgba(0,0,0,0.08);
+      --border-dark: rgba(255,255,255,0.08);
+      --max: 1180px;
+    }
+
+    /* ---------- Reset ---------- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-dark);
+      background: var(--bg-light);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ---------- Typography helpers ---------- */
+    .display {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 400;
+      font-variation-settings: "opsz" 144;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+    .eyebrow {
+      font-family: 'Inter Tight', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .eyebrow.on-dark { color: var(--text-on-dark-muted); }
+
+    /* ---------- Layout ---------- */
+    .container {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    section { padding: 120px 0; }
+    @media (max-width: 768px) {
+      section { padding: 80px 0; }
+      .container { padding: 0 22px; }
+    }
+
+    /* ---------- Nav ---------- */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 22px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease;
+      border-bottom: 1px solid transparent;
+    }
+    .nav.scrolled {
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(14px);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      border-bottom-color: var(--border);
+    }
+    .nav-brand {
+      font-family: 'Fraunces', serif;
+      font-weight: 500;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+      color: var(--text-on-dark);
+      transition: color 0.3s ease;
+    }
+    .nav.scrolled .nav-brand { color: var(--text-dark); }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+      font-size: 14px;
+    }
+    .nav-links a {
+      color: var(--text-on-dark-muted);
+      transition: color 0.2s ease;
+    }
+    .nav.scrolled .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover { color: var(--accent); }
+    @media (max-width: 640px) {
+      .nav { padding: 18px 22px; }
+      .nav-links { gap: 18px; font-size: 13px; }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      min-height: 100vh;
+      background: var(--bg-dark);
+      color: var(--text-on-dark);
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 80px;
+      overflow: hidden;
+    }
+    /* subtle grain + glow texture */
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 50%; left: 70%;
+      transform: translate(-50%, -50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(201, 123, 63, 0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-greeting {
+      font-size: 14px;
+      color: var(--text-on-dark-muted);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.1s forwards;
+    }
+    .hero-title {
+      font-size: clamp(48px, 8vw, 92px);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.25s forwards;
+    }
+    .hero-title .name {
+      color: var(--accent-soft);
+      font-style: italic;
+      font-weight: 300;
+    }
+    .hero-tag {
+      max-width: 640px;
+      font-size: clamp(16px, 1.4vw, 19px);
+      line-height: 1.55;
+      color: var(--text-on-dark-muted);
+      margin-bottom: 60px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.4s forwards;
+    }
+    .hero-tag strong {
+      color: var(--text-on-dark);
+      font-weight: 500;
+    }
+
+    /* photo slot */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 60px;
+      align-items: center;
+    }
+    .hero-photo {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2a2b30, #1a1b1f);
+      border: 1px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fraunces', serif;
+      font-size: 64px;
+      font-weight: 300;
+      color: var(--accent-soft);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.55s forwards;
+      flex-shrink: 0;
+      /* When you have a photo, replace the SMN initials with: <img src="your-photo.jpg" alt="Sai Mwun Naw"> and add object-fit: cover; to .hero-photo img */
+    }
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    @media (max-width: 768px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+      .hero-photo { width: 140px; height: 140px; font-size: 42px; order: -1; }
+    }
+
+    /* scroll indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 40px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--text-on-dark-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.8s forwards;
+    }
+    .scroll-indicator::after {
+      content: "";
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--text-on-dark-muted), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    /* ---------- Section headers ---------- */
+    .section-head {
+      margin-bottom: 64px;
+      max-width: 720px;
+    }
+    .section-head .eyebrow { margin-bottom: 14px; display: block; }
+    .section-title {
+      font-size: clamp(36px, 5vw, 56px);
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 580px;
+    }
+
+    /* ---------- Projects ---------- */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+    @media (max-width: 768px) {
+      .projects-grid { grid-template-columns: 1fr; gap: 20px; }
+    }
+
+    .project-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 36px 32px;
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease, border-color 0.3s ease;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.5s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.06);
+      border-color: rgba(201, 123, 63, 0.3);
+    }
+    .project-card:hover::before { width: 100%; }
+
+    .project-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 18px;
+      font-family: 'Inter Tight', sans-serif;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+    .project-date { font-variant-numeric: tabular-nums; }
+    .project-title {
+      font-family: 'Fraunces', serif;
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      line-height: 1.2;
+    }
+    .project-desc {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+    .project-desc strong { color: var(--text-dark); font-weight: 500; }
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      background: var(--bg-light-2);
+      color: var(--text-muted);
+      border-radius: 3px;
+    }
+
+    /* ---------- Blog ---------- */
+    .blog {
+      background: var(--bg-light-2);
+    }
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      background: var(--border);
+    }
+    @media (max-width: 768px) {
+      .blog-grid { grid-template-columns: 1fr; }
+    }
+    .blog-card {
+      background: var(--bg-light-2);
+      padding: 36px 32px;
+      transition: background 0.3s ease;
+      cursor: pointer;
+    }
+    .blog-card:hover { background: white; }
+    .blog-card:hover .blog-title { color: var(--accent); }
+    .blog-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .blog-title {
+      font-family: 'Fraunces', serif;
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.25;
+      margin-bottom: 16px;
+      transition: color 0.2s ease;
+    }
+    .blog-excerpt {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+    .blog-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ---------- Contact ---------- */
+    .contact {
+      background: var(--bg-dark);
+      color: var(--text-on-dark);
+    }
+    .contact .section-title { color: var(--text-on-dark); }
+    .contact .section-sub { color: var(--text-on-dark-muted); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 80px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .contact-grid { grid-template-columns: 1fr; gap: 50px; }
+    }
+    .contact-info { font-size: 15px; line-height: 1.8; }
+    .contact-info-item { margin-bottom: 28px; }
+    .contact-info-item .label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-on-dark-muted);
+      margin-bottom: 6px;
+    }
+    .contact-info-item .value {
+      font-family: 'Fraunces', serif;
+      font-size: 19px;
+      color: var(--text-on-dark);
+    }
+    .contact-info-item a:hover { color: var(--accent-soft); }
+
+    /* form */
+    .contact-form { display: flex; flex-direction: column; gap: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+    .field label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-on-dark-muted);
+      margin-bottom: 8px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-dark);
+      padding: 10px 0;
+      color: var(--text-on-dark);
+      font-family: inherit;
+      font-size: 15px;
+      transition: border-color 0.3s ease;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-bottom-color: var(--accent-soft);
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .submit-btn {
+      align-self: flex-start;
+      margin-top: 16px;
+      background: transparent;
+      border: 1px solid var(--text-on-dark-muted);
+      color: var(--text-on-dark);
+      padding: 14px 32px;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .submit-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      background: var(--bg-dark);
+      color: var(--text-on-dark-muted);
+      padding: 32px 0;
+      border-top: 1px solid var(--border-dark);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer a:hover { color: var(--accent-soft); }
+
+    /* ---------- Reveal on scroll ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ NAV ============ -->
+  <nav class="nav" id="nav">
+    <a href="#" class="nav-brand">Sai Mwun Naw</a>
+    <ul class="nav-links">
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#blog">Writing</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-grid">
+        <div>
+          <p class="hero-greeting">Hello there —</p>
+          <h1 class="display hero-title">
+            I'm <span class="name">Sai Mwun Naw.</span>
+          </h1>
+          <p class="hero-tag">
+            <strong>Data Analyst at MedPark Hospital</strong>, Bangkok. I build dashboards
+            and internal tools that turn messy operational data into clear, daily decisions —
+            mostly with HTML, JavaScript, Python, and a healthy obsession for good UX.
+          </p>
+        </div>
+        <!--
+          PHOTO SLOT: When you have a photo, replace the line below with:
+          <div class="hero-photo"><img src="your-photo.jpg" alt="Sai Mwun Naw" /></div>
+        -->
+        <div class="hero-photo">SMN</div>
+      </div>
+    </div>
+    <div class="scroll-indicator">SCROLL</div>
+  </header>
+
+  <!-- ============ PROJECTS ============ -->
+  <section id="projects">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Selected Work</span>
+        <h2 class="display section-title">Things I've built.</h2>
+        <p class="section-sub">
+          Internal tools and dashboards used by staff at MedPark Hospital. Each one started
+          as a real operational pain point — these are the ones that stuck.
+        </p>
+      </div>
+
+      <div class="projects-grid">
+
+        <!-- Project 1: FIO Dashboard -->
+        <article class="project-card reveal">
+          <div class="project-meta">
+            <span class="project-date">2024 — ongoing</span>
+            <span>Internal Tool</span>
+          </div>
+          <h3 class="project-title">FIO Performance Dashboard</h3>
+          <p class="project-desc">
+            A multi-period analytics dashboard for First Impression Officers, loading
+            Microsoft Forms-exported Excel data. Tracks <strong>escort rate, complaint rate,
+            and idle time</strong> across daily, weekly, monthly, and yearly views — with
+            EN/TH language toggle and Buddhist Era calendar support.
+          </p>
+          <div class="project-tags">
+            <span class="tag">HTML</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">Excel</span>
+            <span class="tag">Chart.js</span>
+            <span class="tag">UX/UI</span>
+          </div>
+        </article>
+
+        <!-- Project 2: Registration Officer Dashboard -->
+        <article class="project-card reveal">
+          <div class="project-meta">
+            <span class="project-date">2024 — ongoing</span>
+            <span>Internal Tool</span>
+          </div>
+          <h3 class="project-title">Registration Officer Dashboard</h3>
+          <p class="project-desc">
+            Sister dashboard to the FIO tool, tailored to registration workflows. Polar,
+            bar, donut, and line charts for KPI tracking, with a <strong>global date/period
+            selector, PDF export, and bilingual interface</strong>. Iterated through multiple
+            versions based on direct staff feedback.
+          </p>
+          <div class="project-tags">
+            <span class="tag">HTML</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">Excel</span>
+            <span class="tag">Data Viz</span>
+            <span class="tag">PDF Export</span>
+          </div>
+        </article>
+
+        <!-- Project 3: Visa Eligibility Checker -->
+        <article class="project-card reveal" style="grid-column: 1 / -1;">
+          <div class="project-meta">
+            <span class="project-date">2024</span>
+            <span>Web Tool</span>
+          </div>
+          <h3 class="project-title">Visa Eligibility Checker</h3>
+          <p class="project-desc">
+            A guided web tool that walks users through visa eligibility questions and surfaces
+            relevant pathways based on their answers. Built to <strong>cut down repetitive
+            inquiries</strong> and help patients and staff find clear answers without combing
+            through multi-page documents.
+          </p>
+          <div class="project-tags">
+            <span class="tag">HTML</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">Logic Flow</span>
+            <span class="tag">UX/UI</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BLOG ============ -->
+  <section id="blog" class="blog">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Writing</span>
+        <h2 class="display section-title">Notes & articles.</h2>
+        <p class="section-sub">
+          Short essays on the practical side of building dashboards, working with operational
+          data, and the small details that make internal tools actually get used.
+        </p>
+      </div>
+
+      <div class="blog-grid">
+
+        <article class="blog-card reveal">
+          <div class="blog-date">Coming soon</div>
+          <h3 class="blog-title">Building Multi-Period Analytics Dashboards with Vanilla JavaScript</h3>
+          <p class="blog-excerpt">
+            Why I keep reaching for plain HTML and JS over heavier frameworks for internal
+            tools — and the patterns I use to keep daily, weekly, monthly, and yearly views
+            from turning into spaghetti.
+          </p>
+          <div class="blog-tags">
+            <span class="tag">JavaScript</span>
+            <span class="tag">Dashboards</span>
+          </div>
+        </article>
+
+        <article class="blog-card reveal">
+          <div class="blog-date">Coming soon</div>
+          <h3 class="blog-title">Why I Built a Visa Eligibility Checker (and What I Learned)</h3>
+          <p class="blog-excerpt">
+            The most useful internal tools start with a question staff get asked twenty times
+            a week. A walkthrough of the design choices behind a small but well-loved tool,
+            and what I'd do differently next time.
+          </p>
+          <div class="blog-tags">
+            <span class="tag">UX</span>
+            <span class="tag">Internal Tools</span>
+          </div>
+        </article>
+
+        <article class="blog-card reveal">
+          <div class="blog-date">Coming soon</div>
+          <h3 class="blog-title">Microsoft Forms to Dashboard: Patterns That Save You Hours</h3>
+          <p class="blog-excerpt">
+            Forms-exported Excel files are quietly the backbone of many small operations
+            teams. Here's how I structure ingestion, normalization, and reporting so the
+            same data can power five different views without copy-paste hell.
+          </p>
+          <div class="blog-tags">
+            <span class="tag">Excel</span>
+            <span class="tag">Data</span>
+          </div>
+        </article>
+
+        <article class="blog-card reveal">
+          <div class="blog-date">Coming soon</div>
+          <h3 class="blog-title">Bilingual Dashboards: EN/TH Toggle & the Buddhist Era Calendar</h3>
+          <p class="blog-excerpt">
+            Building tools for a Thai-English audience means more than translating labels.
+            A practical look at handling date formatting, calendar systems, and language
+            toggles without breaking the layout — or the user's trust.
+          </p>
+          <div class="blog-tags">
+            <span class="tag">i18n</span>
+            <span class="tag">Localization</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="contact">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow on-dark">Get in touch</span>
+        <h2 class="display section-title">Let's build something.</h2>
+        <p class="section-sub">
+          Available for freelance projects, dashboards, internal tools, and data work.
+          The fastest way to reach me is the form below — or directly by phone.
+        </p>
+      </div>
+
+      <div class="contact-grid">
+
+        <div class="contact-info reveal">
+          <div class="contact-info-item">
+            <span class="label">Phone</span>
+            <span class="value"><a href="tel:+66821185988">082-118-5988</a></span>
+          </div>
+          <div class="contact-info-item">
+            <span class="label">Email</span>
+            <!-- Replace with your real email -->
+            <span class="value"><a href="mailto:your-email@example.com">your-email@example.com</a></span>
+          </div>
+          <div class="contact-info-item">
+            <span class="label">Location</span>
+            <span class="value">Bangkok, Thailand</span>
+          </div>
+        </div>
+
+        <form class="contact-form reveal" id="contact-form" onsubmit="return handleSubmit(event)">
+          <div class="form-row">
+            <div class="field">
+              <label for="name">Name</label>
+              <input type="text" id="name" name="name" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="4" required></textarea>
+          </div>
+          <button type="submit" class="submit-btn">Send Message</button>
+        </form>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© 2026 Sai Mwun Naw. Designed and built in Bangkok.</div>
+      <div>
+        <a href="#projects">Projects</a> &nbsp;·&nbsp;
+        <a href="#blog">Writing</a> &nbsp;·&nbsp;
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- Nav scroll effect ----------
+    const nav = document.getElementById('nav');
+    const onScroll = () => {
+      if (window.scrollY > 80) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // ---------- Reveal on scroll ----------
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => io.observe(el));
+
+    // ---------- Form handler (placeholder) ----------
+    function handleSubmit(e) {
+      e.preventDefault();
+      const data = new FormData(e.target);
+      // For now, this just opens the user's mail client with the message pre-filled.
+      // Later you can wire this up to Formspree, Netlify Forms, or a custom backend.
+      const subject = encodeURIComponent('Message from ' + data.get('name'));
+      const body = encodeURIComponent(data.get('message') + '\n\nFrom: ' + data.get('name') + ' <' + data.get('email') + '>');
+      window.location.href = 'mailto:your-email@example.com?subject=' + subject + '&body=' + body;
+      return false;
+    }
+  </script>
+</body>
+</html>
